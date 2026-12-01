@@ -192,7 +192,7 @@ class LivenessService:
         passed = liveness_score > 0.55 and critical_checks_passed
 
         return {
-            "passed": passed,
+            "passed": bool(passed),
             "score": float(liveness_score),
             "version": "2.0",
             "details": {
@@ -295,7 +295,7 @@ class LivenessService:
             combined_score += 0.15
 
         return {
-            "passed": basic_result["passed"] and (combined_score > 0.6),
+            "passed": bool(basic_result["passed"] and (combined_score > 0.6)),
             "score": float(combined_score),
             "basic_liveness": basic_result,
             "challenge": challenge_result,
@@ -311,7 +311,7 @@ class LivenessService:
         passed = laplacian_var > self.blur_threshold
 
         return {
-            "passed": passed,
+            "passed": bool(passed),
             "score": float(blur_score),
             "variance": float(laplacian_var),
             "threshold": self.blur_threshold,
@@ -334,12 +334,12 @@ class LivenessService:
         passed = brightness_in_range and has_contrast
 
         return {
-            "passed": passed,
+            "passed": bool(passed),
             "score": float(brightness_score),
             "mean": float(mean_brightness),
             "std": float(std_brightness),
-            "in_range": brightness_in_range,
-            "has_contrast": has_contrast,
+            "in_range": bool(brightness_in_range),
+            "has_contrast": bool(has_contrast),
         }
 
     def _check_color_distribution(self, image: np.ndarray) -> dict:
@@ -362,7 +362,7 @@ class LivenessService:
         passed = color_std > 30 and sat_mean > 30
 
         return {
-            "passed": passed,
+            "passed": bool(passed),
             "score": float(color_score),
             "color_std": float(color_std),
             "saturation_mean": float(sat_mean),
@@ -398,7 +398,7 @@ class LivenessService:
         )
 
         return {
-            "passed": passed,
+            "passed": bool(passed),
             "score": float(texture_score),
             "gradient_mean": float(grad_mean),
             "gradient_std": float(grad_std),
@@ -478,7 +478,7 @@ class LivenessService:
         passed = energy_ratio > 1.0
 
         return {
-            "passed": passed,
+            "passed": bool(passed),
             "score": float(frequency_score),
             "low_freq_energy": float(low_energy),
             "mid_freq_energy": float(mid_energy),
@@ -539,7 +539,7 @@ class LivenessService:
                     score = min(score + 0.1, 1.0)
 
                 return {
-                    "passed": is_3d,
+                    "passed": bool(is_3d),
                     "score": float(score),
                     "available": True,
                     "depth_ratio": float(depth_ratio),
@@ -610,7 +610,7 @@ class LivenessService:
             score = 0.5 + (reflections_found * 0.25)  # 0.5 base, +0.25 per eye
 
             return {
-                "passed": has_reflections,
+                "passed": bool(has_reflections),
                 "score": float(min(score, 1.0)),
                 "available": True,
                 "reflections_found": reflections_found,
@@ -698,7 +698,7 @@ class LivenessService:
             passed = texture_score > 0.5
 
             return {
-                "passed": passed,
+                "passed": bool(passed),
                 "score": float(texture_score),
                 "available": True,
                 "gradient_mean": float(grad_mean),
@@ -908,7 +908,7 @@ class LivenessService:
         passed = final_score > 0.5 and total_movement > self.MIN_MOVEMENT_DISTANCE
 
         return {
-            "passed": passed,
+            "passed": bool(passed),
             "score": float(final_score),
             "details": {
                 "total_movement": float(total_movement),

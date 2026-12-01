@@ -23,7 +23,7 @@ def test_read_root():
     assert response.status_code == 200
     data = response.json()
     assert data["service"] == "Athena Face - Facial Recognition API"
-    assert data["version"] == "1.1.0"
+    assert data["version"] == "2.0.0"
     assert "model" in data
     assert "features" in data
 
@@ -85,7 +85,7 @@ def test_invalid_api_key():
     response = client.post(
         "/api/face/register", headers={"X-API-Key": "invalid_key_12345"}, data={"user_id": 1}
     )
-    assert response.status_code == 401
+    assert response.status_code == 403  # key sent but unknown (401 = no key)
 
 
 # ==================== TESTES DE VALIDACAO ====================
@@ -96,8 +96,8 @@ def test_register_invalid_user_id_zero():
     response = client.post(
         "/api/face/register", headers={"X-API-Key": "test_key"}, data={"user_id": 0}
     )
-    # Deve falhar na validacao (422) ou autenticacao (401)
-    assert response.status_code in [401, 422]
+    # Deve falhar na validacao (422) ou autenticacao (401 sem chave, 403 chave invalida)
+    assert response.status_code in [401, 403, 422]
 
 
 def test_register_invalid_user_id_negative():
@@ -105,13 +105,13 @@ def test_register_invalid_user_id_negative():
     response = client.post(
         "/api/face/register", headers={"X-API-Key": "test_key"}, data={"user_id": -1}
     )
-    assert response.status_code in [401, 422]
+    assert response.status_code in [401, 403, 422]
 
 
 def test_register_missing_user_id():
     """Testa cadastro sem user_id"""
     response = client.post("/api/face/register", headers={"X-API-Key": "test_key"})
-    assert response.status_code in [401, 422]
+    assert response.status_code in [401, 403, 422]
 
 
 # ==================== TESTES DE FRONTEND ====================
