@@ -435,3 +435,22 @@ class TestLivenessServiceIntegration:
         # Resultados devem ser identicos
         assert result1["score"] == result2["score"]
         assert result1["passed"] == result2["passed"]
+
+
+def _all_values(obj):
+    if isinstance(obj, dict):
+        for v in obj.values():
+            yield from _all_values(v)
+    else:
+        yield obj
+
+
+def test_liveness_result_is_plain_json():
+    """The API returns this dict as JSON: numpy booleans (np.bool_) are not JSON-serializable and are not `True`/`False`."""
+    import json
+
+    service = LivenessService()
+    img = np.random.randint(50, 200, (480, 640, 3), dtype=np.uint8)
+    result = service.check_liveness(img)
+    json.dumps(result)
+    assert not any(isinstance(v, np.generic) for v in _all_values(result))

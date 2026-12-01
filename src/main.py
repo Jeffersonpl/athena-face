@@ -463,15 +463,13 @@ async def recognize_face(
         # Buscar faces cadastradas do tenant usando context manager
         with get_db_cursor(tenant_config, dictionary=True) as (conn, cursor):
             # Query com LIMIT para performance
-            cursor.execute(
-                """
+            cursor.execute("""
                 SELECT fr.*, u.name, u.email
                 FROM facial_recognitions fr
                 JOIN users u ON u.id = fr.user_id
                 WHERE fr.liveness_passed = TRUE
                 LIMIT 10000
-                """
-            )
+                """)
 
             registered_faces = cursor.fetchall()
 
@@ -722,8 +720,7 @@ async def get_metrics(
             db_stats["users_with_facial"] = result["total"] if result else 0
 
             # Acessos hoje
-            cursor.execute(
-                """
+            cursor.execute("""
                 SELECT
                     COUNT(*) as total,
                     SUM(CASE WHEN status = 'granted' THEN 1 ELSE 0 END) as granted,
@@ -731,8 +728,7 @@ async def get_metrics(
                     AVG(processing_time_ms) as avg_processing_time
                 FROM access_logs
                 WHERE DATE(created_at) = CURDATE()
-                """
-            )
+                """)
             result = cursor.fetchone()
             if result:
                 db_stats["today"] = {
